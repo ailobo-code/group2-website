@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Candy Quest</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;700&display=swap');
+
+        /* --- CANDY CRUSH THEME --- */
+        body {
+            background: #ff80ab; 
+            background-image: radial-gradient(#f48fb1 20%, transparent 20%), radial-gradient(#f48fb1 20%, transparent 20%);
+            background-position: 0 0, 25px 25px;
+            background-size: 50px 50px;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .book-container {
+            display: flex;
+            width: 1150px;
+            height: 85vh;
+            background: #ffffff;
+            box-shadow: 0 20px 0 #ad1457;
+            border-radius: 45px;
+            position: relative;
+            border: 12px solid #ce93d8;
+            overflow: hidden;
+        }
+
+        .left-page, .right-page {
+            flex: 1;
+            padding: 25px 35px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .left-page { 
+            background: #fff5f8; 
+            border-right: 5px dashed #f06292; 
+            overflow: hidden;
+            justify-content: flex-start;
+        }
+
+        .story-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8em;
+            text-align: center;
+            color: #880e4f;
+            text-shadow: 2px 2px #f8bbd0;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .story-text { 
+            /* Slightly larger font and Justified text */
+            font-size: clamp(1.15rem, 2.4vh, 1.35rem); 
+            line-height: 1.4; 
+            color: #4a148c; 
+            text-align: justify;
+            font-weight: 500;
+            hyphens: auto; /* Helps with justification on small screens */
+        }
+
+        .vocab-word { 
+            font-weight: 700; color: #ffffff; background: #ff4081; 
+            padding: 0px 6px; border-radius: 8px; box-shadow: 0 2px 0 #c2185b;
+            display: inline;
+            white-space: nowrap;
+        }
+
+        h2 { font-family: 'Fredoka One', cursive; color: #6a1b9a; text-align: center; margin-bottom: 15px; font-size: 1.5em; }
+
+        .btn-candy {
+            background: linear-gradient(#ff5252, #d50000);
+            color: white; border: none; padding: 12px;
+            font-family: 'Fredoka One', cursive; font-size: 1.1em;
+            border-radius: 30px; cursor: pointer; box-shadow: 0 5px 0 #7f0000;
+            margin-top: 10px; width: 100%; transition: all 0.1s;
+        }
+        .btn-candy:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-candy:active { transform: translateY(3px); box-shadow: 0 2px 0 #7f0000; }
+
+        .btn-blue { background: linear-gradient(#40c4ff, #0091ea); box-shadow: 0 5px 0 #006097; }
+        .btn-green { background: linear-gradient(#69f0ae, #00c853); box-shadow: 0 5px 0 #00702e; }
+        .btn-purple { background: linear-gradient(#ba68c8, #7b1fa2); box-shadow: 0 5px 0 #4a0072; }
+        .btn-orange { background: linear-gradient(#ff9800, #f57c00); box-shadow: 0 5px 0 #e65100; }
+
+        .candy-input { 
+            width: 100%; padding: 10px; border: 3px solid #f8bbd0; 
+            border-radius: 20px; font-size: 1em; margin-top: 5px; box-sizing: border-box;
+        }
+
+        .option-item { 
+            background: #f3e5f5; margin: 8px 0; padding: 12px; 
+            cursor: pointer; border-radius: 20px; font-weight: 700;
+            color: #4a148c; border: 2px solid transparent; text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .correct { background: #69f0ae !important; color: #1b5e20 !important; border: 3px solid #00c853; transform: scale(1.02); }
+        .wrong { background: #ff8a80 !important; color: #b71c1c !important; border: 3px solid #d50000; opacity: 0.8; }
+        .disabled { cursor: default; pointer-events: none; }
+
+        .teacher-comment {
+            margin-top: 15px; padding: 12px; background: #fff9c4;
+            border-radius: 20px; font-weight: 700; color: #5d4037; border: 3px solid #fbc02d;
+        }
+
+        #record-panel {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 20; padding: 30px; box-sizing: border-box;
+            display: flex; flex-direction: column;
+        }
+        .record-table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+        .record-table th { background: #ce93d8; color: white; padding: 10px; }
+        .record-table td { padding: 10px; border-bottom: 1px solid #f3e5f5; text-align: center; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="book-container">
+        <div class="left-page">
+            <div id="story-cover">
+                <div class="story-title">Candy Vocab</div>
+                <div style="text-align: center;"><span style="font-size: 100px;">🍭</span></div>
+                <p style="text-align: center; color: #880e4f; font-weight: bold;">Choose a story to begin!</p>
+            </div>
+            <div id="story-content" class="hidden">
+                <div class="story-title" id="display-title"></div>
+                <div class="story-text" id="display-text"></div>
+            </div>
+        </div>
+
+        <div class="right-page">
+            <div id="start-screen">
+                <h2>Sweet Quest</h2>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight:700; color:#4a148c;">Player Name:</label>
+                    <input type="text" id="student-name" class="candy-input" placeholder="Enter name...">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight:700; color:#4a148c;">Select Story:</label>
+                    <select id="story-select" class="candy-input">
+                        <option value="0">Telling Time</option>
+                        <option value="1">Counting the Hours</option>
+                        <option value="2">Nosebleeds</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight:700; color:#4a148c;">Difficulty:</label>
+                    <select id="diff-select" class="candy-input">
+                        <option value="easy">Easy 🟢</option>
+                        <option value="average">Average 🔵</option>
+                        <option value="difficult">Difficult 🔴</option>
+                    </select>
+                </div>
+                <button class="btn-candy" onclick="initializeGame()">START QUEST!</button>
+                <button class="btn-candy btn-purple" onclick="toggleRecords()">MANAGE RECORDS 📊</button>
+            </div>
+
+            <div id="record-panel" class="hidden">
+                <h2>Game History</h2>
+                <div style="flex-grow: 1; overflow-y: auto; margin-bottom: 10px; border: 2px solid #ce93d8; border-radius: 10px;">
+                    <table class="record-table">
+                        <thead><tr><th>Name</th><th>Story</th><th>Score</th></tr></thead>
+                        <tbody id="record-list"></tbody>
+                    </table>
+                </div>
+                <button class="btn-candy btn-orange" onclick="clearRecords()">CLEAR ALL DATA 🗑️</button>
+                <button class="btn-candy btn-green" onclick="downloadCSV()">DOWNLOAD EXCEL 💾</button>
+                <button class="btn-candy btn-blue" onclick="toggleRecords()">BACK</button>
+            </div>
+
+            <div id="reading-screen" class="hidden">
+                <h2>Ready, Set, Read!</h2>
+                <p style="text-align:center; color:#4a148c;">Review the highlighted words on the left carefully!</p>
+                <button class="btn-candy btn-blue" onclick="toggleNarration()">🔊 HEAR STORY</button>
+                <button class="btn-candy btn-green" onclick="startQuiz()">TAKE THE QUIZ!</button>
+            </div>
+
+            <div id="quiz-screen" class="hidden">
+                <h3 style="color:#6a1b9a; text-align:center;">Challenge <span id="q-current">1</span>/10</h3>
+                <div id="question-text" style="font-weight:bold; margin-bottom:15px; color:#ad1457; text-align:center; font-size:1.1em;"></div>
+                <div id="options-container"></div>
+                <button id="next-btn" class="btn-candy hidden" onclick="nextQuestion()">NEXT &rarr;</button>
+            </div>
+
+            <div id="result-screen" class="hidden" style="text-align:center">
+                <h2>QUEST COMPLETE!</h2>
+                <div style="font-size:4.5em; font-family:'Fredoka One'; color:#d50000; margin: 10px 0;" id="final-score"></div>
+                <div id="teacher-comment" class="teacher-comment"></div>
+                <button class="btn-candy" onclick="location.reload()">HOME</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const sounds = {
+    start: new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3'),
+    correct: new Audio('https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3'),
+    wrong: new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3'),
+    applause: new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3')
+};
+
+const storyDB = [
+    {
+        title: "Telling Time",
+        text: "Humans have used different {objects} to tell time. In the {beginning}, they used an {hourglass}. This is a {cylindrical} glass with a {narrow} center which allows sand to {flow} from its upper to its lower {portion}. Once all the sand has {trickled} to the lower portion, one knows that an hour has {passed}. Using the same idea, water clocks were {constructed} to {measure} time by having water flow through a narrow {passage} from one {container} to another. On the other hand, {sundials} allowed people to {estimate} an hour by looking at the {position} of the {shadow} {cast} by the sun on a {plate}. At night, people measured time by {checking} the {alignment} of the stars in the sky. None of these were {accurate}, though. The {clock} was the first accurate {instrument} for telling time.",
+        vocab: {
+            easy: [{w:"objects", s:"things", o:["ideas","things","sounds","colors"]}, {w:"beginning", s:"start", o:["end","start","middle","future"]}, {w:"sand", s:"grains", o:["water","grains","air","oil"]}, {w:"lower", s:"bottom", o:["top","bottom","side","middle"]}, {w:"passed", s:"gone by", o:["stopped","gone by","started","waited"]}, {w:"water", s:"liquid", o:["gas","liquid","solid","ice"]}, {w:"sun", s:"star", o:["moon","star","planet","cloud"]}, {w:"night", s:"darkness", o:["day","darkness","noon","morning"]}, {w:"stars", s:"lights", o:["rocks","lights","clouds","birds"]}, {w:"clock", s:"timer", o:["map","timer","book","pen"]}],
+            average: [{w:"narrow", s:"thin", o:["wide","thin","thick","heavy"]}, {w:"flow", s:"run", o:["stop","run","freeze","jump"]}, {w:"portion", s:"part", o:["whole","part","extra","none"]}, {w:"measure", s:"calculate", o:["guess","calculate","ignore","lose"]}, {w:"passage", s:"pathway", o:["wall","pathway","ceiling","floor"]}, {w:"container", s:"vessel", o:["field","vessel","road","sky"]}, {w:"estimate", s:"guess", o:["know","guess","count","prove"]}, {w:"position", s:"location", o:["speed","location","weight","color"]}, {w:"shadow", s:"dark area", o:["light","dark area","heat","wind"]}, {w:"checking", s:"examining", o:["ignoring","examining","hiding","losing"]}],
+            difficult: [{w:"hourglass", s:"sand-timer", o:["watch","sand-timer","compass","ruler"]}, {w:"cylindrical", s:"tube-shaped", o:["square","tube-shaped","flat","pointed"]}, {w:"trickled", s:"dripped", o:["poured","dripped","jumped","rushed"]}, {w:"constructed", s:"built", o:["destroyed","built","found","sold"]}, {w:"sundials", s:"shadow-clocks", o:["phones","shadow-clocks","mirrors","lenses"]}, {w:"cast", s:"thrown", o:["pulled","thrown","kept","hidden"]}, {w:"plate", s:"flat surface", o:["cup","flat surface","ball","box"]}, {w:"alignment", s:"straight line", o:["mess","straight line","circle","group"]}, {w:"accurate", s:"precise", o:["wrong","precise","fast","slow"]}, {w:"instrument", s:"tool", o:["toy","tool","food","song"]}]
+        }
+    },
+    {
+        title: "Counting the Hours",
+        text: "When men decided to {divide} the day into twenty-four hours, they used {numbers} one through twelve two times. As a result, there was one o'clock during the day and {another} one o'clock after {midnight}. This {created} {confusion}. If one was {told} to {submit} a {project} at six o'clock, did this {mean} six o'clock in the morning or at night? The Romans {provided} a {solution} to this {problem}. They {thought} that {noon} time, the time when the sun is at its {apex}, is an {important} time. They called noon {Meridies} and measured time by this. They called the morning {ante meridiem}, which means \"before noon\" while \"after noon\" was called {post meridiem}. Ante meridiem was {shortened} to {A.M.} while post meridiem was shortened to {P.M.}",
+        vocab: {
+            easy: [{w:"numbers", s:"digits", o:["letters","digits","colors","shapes"]}, {w:"day", s:"daytime", o:["night","daytime","year","week"]}, {w:"another", s:"one more", o:["none","one more","the same","first"]}, {w:"told", s:"informed", o:["asked","informed","hidden","called"]}, {w:"mean", s:"signify", o:["hide","signify","ignore","lose"]}, {w:"problem", s:"trouble", o:["answer","trouble","gift","help"]}, {w:"morning", s:"early day", o:["night","early day","noon","evening"]}, {w:"noon", s:"midday", o:["midnight","midday","sunset","sunrise"]}, {w:"important", s:"significant", o:["useless","significant","tiny","easy"]}, {w:"time", s:"duration", o:["space","duration","weight","height"]}],
+            average: [{w:"divide", s:"split", o:["join","split","keep","mix"]}, {w:"midnight", s:"late night", o:["noon","late night","dawn","dusk"]}, {w:"created", s:"made", o:["broke","made","found","stole"]}, {w:"confusion", s:"puzzlement", o:["clarity","puzzlement","peace","order"]}, {w:"submit", s:"hand in", o:["take","hand in","keep","throw"]}, {w:"project", s:"assignment", o:["game","assignment","break","party"]}, {w:"provided", s:"gave", o:["took","gave","sold","kept"]}, {w:"solution", s:"answer", o:["question","answer","mess","fault"]}, {w:"thought", s:"believed", o:["forgot","believed","saw","heard"]}, {w:"shortened", s:"abbreviated", o:["longer","abbreviated","kept","cut"]}],
+            difficult: [{w:"twenty-four", s:"full day", o:["twelve","full day","half day","hour"]}, {w:"result", s:"consequence", o:["cause","consequence","start","plan"]}, {w:"apex", s:"highest point", o:["bottom","highest point","side","middle"]}, {w:"Meridies", s:"Noon name", o:["Star","Noon name","Moon","Dark"]}, {w:"ante meridiem", s:"Before noon", o:["Night","Before noon","Morning","Late"]}, {w:"post meridiem", s:"After noon", o:["Early","After noon","Dawn","Day"]}, {w:"shortened", s:"condensed", o:["stretched","condensed","broken","lost"]}, {w:"shortened", s:"reduced", o:["grown","reduced","fixed","sold"]}, {w:"A.M.", s:"Morning label", o:["Night","Morning label","Noon","End"]}, {w:"P.M.", s:"Evening label", o:["Morning","Evening label","Noon","Start"]}]
+        }
+    },
+    {
+        title: "Nosebleeds",
+        text: "Having a nosebleed is a {common} {occurrence}. Children {experience} {epistaxis} when blood {flows} out from either or both {nostrils}, often for a short {period} of time. It may be {caused} by one's {behavior} like {frequent} nose {picking} or {blowing} too hard when one has a {cold}. It may also be caused by certain {physical} {factors} such as an {allergy} or {abnormal} {growths} in the {nasal} {cavity}. Or it may be due to {environmental} {conditions} such as {exposure} to {toxic} {fumes} or {dryness} of the air. While it is often thought that holding one's head back can {treat} a nosebleed, this can actually {cause} one to {choke} or {vomit}. The best thing to do is to {lean} forward, {pinch} the top of the nose and {apply} a cold {compress}.",
+        vocab: {
+            easy: [{w:"common", s:"usual", o:["rare","usual","scary","new"]}, {w:"blood", s:"red liquid", o:["water","red liquid","sweat","tears"]}, {w:"hard", s:"strong", o:["soft","strong","slow","easy"]}, {w:"cold", s:"illness", o:["health","illness","heat","sun"]}, {w:"air", s:"oxygen", o:["water","oxygen","dirt","food"]}, {w:"head", s:"skull", o:["foot","skull","hand","back"]}, {w:"back", s:"rear", o:["front","rear","top","inside"]}, {w:"best", s:"finest", o:["worst","finest","bad","okay"]}, {w:"nose", s:"snout", o:["ear","snout","eye","mouth"]}, {w:"cold", s:"chilly", o:["hot","chilly","warm","wet"]}],
+            average: [{w:"experience", s:"undergo", o:["ignore","undergo","forget","miss"]}, {w:"flows", s:"runs", o:["stops","runs","freezes","burns"]}, {w:"period", s:"interval", o:["spot","interval","place","circle"]}, {w:"caused", s:"produced", o:["fixed","produced","stopped","found"]}, {w:"behavior", s:"actions", o:["looks","actions","thoughts","dreams"]}, {w:"frequent", s:"often", o:["rarely","often","never","once"]}, {w:"physical", s:"bodily", o:["mental","bodily","ghostly","magic"]}, {w:"exposure", s:"contact", o:["hiding","contact","safety","distance"]}, {w:"lean", s:"bend", o:["sit","bend","jump","run"]}, {w:"apply", s:"put on", o:["take off","put on","wash","break"]}],
+            difficult: [{w:"occurrence", s:"happening", o:["plan","happening","dream","secret"]}, {w:"epistaxis", s:"nosebleed", o:["cough","nosebleed","fever","itch"]}, {w:"nostrils", s:"nose holes", o:["ears","nose holes","eyes","mouth"]}, {w:"abnormal", s:"unusual", o:["normal","unusual","small","fast"]}, {w:"canvas", s:"hollow space", o:["wall","hollow space","bump","solid"]}, {w:"environmental", s:"surroundings", o:["inside","surroundings","personal","hidden"]}, {w:"toxic", s:"poisonous", o:["healthy","poisonous","sweet","clean"]}, {w:"fumes", s:"vapors", o:["water","vapors","solid","food"]}, {w:"treat", s:"cure", o:["hurt","cure","break","ignore"]}, {w:"compress", s:"pad", o:["ball","pad","knife","pill"]}]
+        }
+    }
+];
+
+let state = { name: "", story: null, diff: "", qIndex: 0, score: 0, speaking: false, answered: false };
+
+function initializeGame() {
+    state.name = document.getElementById('student-name').value || "Guest";
+    state.diff = document.getElementById('diff-select').value;
+    state.story = storyDB[document.getElementById('story-select').value];
+    sounds.start.play();
+    let rawText = state.story.text.replace(/{/g, "").replace(/}/g, "");
+    state.story.vocab[state.diff].forEach(v => {
+        let regex = new RegExp(`\\b${v.w}\\b`, "gi");
+        rawText = rawText.replace(regex, `<span class="vocab-word">${v.w}</span>`);
+    });
+    document.getElementById('display-title').innerText = state.story.title;
+    document.getElementById('display-text').innerHTML = rawText;
+    document.getElementById('story-cover').classList.add('hidden');
+    document.getElementById('story-content').classList.remove('hidden');
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('reading-screen').classList.remove('hidden');
+}
+
+function toggleNarration() {
+    if (state.speaking) { window.speechSynthesis.cancel(); state.speaking = false; } 
+    else {
+        let msg = new SpeechSynthesisUtterance(document.getElementById('display-text').innerText);
+        msg.onend = () => state.speaking = false;
+        window.speechSynthesis.speak(msg);
+        state.speaking = true;
+    }
+}
+
+function startQuiz() {
+    window.speechSynthesis.cancel();
+    document.getElementById('reading-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    loadQuestion();
+}
+
+function loadQuestion() {
+    state.answered = false;
+    let qData = state.story.vocab[state.diff][state.qIndex];
+    document.getElementById('q-current').innerText = state.qIndex + 1;
+    document.getElementById('question-text').innerText = `Select the synonym for "${qData.w}":`;
+    let container = document.getElementById('options-container');
+    container.innerHTML = "";
+    document.getElementById('next-btn').classList.add('hidden');
+    
+    qData.o.forEach(opt => {
+        let btn = document.createElement('div');
+        btn.className = 'option-item';
+        btn.innerText = opt;
+        btn.onclick = () => {
+            if(state.answered) return;
+            state.answered = true;
+            const allBtns = container.querySelectorAll('.option-item');
+            allBtns.forEach(b => b.classList.add('disabled'));
+            if(opt === qData.s) { 
+                btn.classList.add('correct'); 
+                sounds.correct.play(); 
+                state.score++; 
+            } else { 
+                btn.classList.add('wrong'); 
+                sounds.wrong.play(); 
+                allBtns.forEach(b => { if(b.innerText === qData.s) b.classList.add('correct'); });
+            }
+            document.getElementById('next-btn').classList.remove('hidden');
+        };
+        container.appendChild(btn);
+    });
+}
+
+function nextQuestion() {
+    state.qIndex++;
+    if(state.qIndex < 10) loadQuestion();
+    else {
+        sounds.applause.play();
+        saveGameData();
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = `${state.score}/10`;
+        let comment = state.score === 10 ? "DIVINE! You're a word wizard!" : 
+                      state.score >= 7 ? "SWEET! Great job!" : "Keep trying, you're doing great!";
+        document.getElementById('teacher-comment').innerText = `Teacher says: ${comment}`;
+    }
+}
+
+function saveGameData() {
+    let history = JSON.parse(localStorage.getItem('candyHistory') || "[]");
+    history.push({ name: state.name, story: state.story.title, score: state.score, diff: state.diff });
+    localStorage.setItem('candyHistory', JSON.stringify(history));
+}
+
+function toggleRecords() {
+    let panel = document.getElementById('record-panel');
+    panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) renderRecords();
+}
+
+function renderRecords() {
+    let history = JSON.parse(localStorage.getItem('candyHistory') || "[]");
+    let list = document.getElementById('record-list');
+    list.innerHTML = history.length ? "" : "<tr><td colspan='3'>No records yet.</td></tr>";
+    history.forEach(r => {
+        list.innerHTML += `<tr><td>${r.name}</td><td>${r.story}</td><td>${r.score}/10</td></tr>`;
+    });
+}
+
+function clearRecords() {
+    if(confirm("Clear ALL player history? This cannot be undone!")) {
+        localStorage.removeItem('candyHistory');
+        renderRecords();
+    }
+}
+
+function downloadCSV() {
+    let history = JSON.parse(localStorage.getItem('candyHistory') || "[]");
+    if(!history.length) return alert("No data to download!");
+    let csv = "Player Name,Story,Score,Difficulty\n" + 
+              history.map(r => `"${r.name}","${r.story}",${r.score},${r.diff}`).join("\n");
+    let blob = new Blob([csv], {type: 'text/csv'});
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Vocabulary_Quest_Results.csv';
+    a.click();
+}
+</script>
+</body>
+</html>
